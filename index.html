@@ -3,55 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GAMES ONOFF — Plataforma Educacional Gamificada</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>GAMES ONOFF • Matemática (2º Grau) & Gestão MAPI/SIAA</title>
+  <link rel="stylesheet" href="style.css?v=18" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-  <!-- Cabeçalho e Navegação Principal -->
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-row">
-        <div class="logo-title">
-          <h1>🎮 GAMES ONOFF</h1>
-          <p class="slogan">Aprender • Jogar • Evoluir | Matemática — Equações do 2º Grau (Ensino Médio)</p>
-        </div>
-        <div class="user-chip" id="header-user">
-          👤 <span>Visitante • Selecione seu acesso</span>
-        </div>
-      </div>
-
-      <!-- Barra de abas fica oculta até o usuário fazer login -->
-      <nav class="nav-tabs hidden" id="main-nav">
-        <button class="nav-tab role-tab role-Aluno" data-tab="inicio">🏠 Fases</button>
-        <button class="nav-tab role-tab role-Aluno" data-tab="jogo">🎯 Jogo</button>
-        <button class="nav-tab role-tab role-Aluno role-Professor role-Gestor" data-tab="ranking">🏆 Ranking</button>
-        <button class="nav-tab role-tab role-Professor role-Gestor" data-tab="professor">📊 MAPI / SIAA</button>
-        <button class="nav-tab role-tab role-Gestor" data-tab="gestor">🏫 Gestor</button>
-        <button class="nav-tab role-tab role-Aluno" data-tab="perfil">👤 Perfil</button>
-        <button class="nav-tab btn-logout" onclick="logoutUser()">🚪 Sair</button>
-      </nav>
+    <div class="brand">
+      <h1>🎮 GAMES ONOFF</h1>
+      <p>Aprender • Jogar • Evoluir | Matemática — Equações do 2º Grau (Ensino Médio)</p>
+    </div>
+    <div id="header-user" class="user-badge">
+      👤 <span>Visitante • Selecione seu acesso</span>
     </div>
   </header>
 
+  <nav id="main-nav" class="navbar hidden">
+    <button class="nav-tab role-tab role-Aluno active" data-tab="inicio">🏠 Início</button>
+    <button class="nav-tab role-tab role-Aluno" data-tab="jogo">🎯 Desafios</button>
+    <button class="nav-tab role-tab role-Aluno role-Professor role-Gestor" data-tab="ranking">🏆 Ranking</button>
+    <button class="nav-tab role-tab role-Professor" data-tab="professor">📊 Professor (MAPI & Questões)</button>
+    <button class="nav-tab role-tab role-Gestor" data-tab="gestor">🏫 Painel do Gestor</button>
+    <button class="nav-tab role-tab role-Aluno role-Professor role-Gestor" data-tab="perfil">👤 Meu Perfil</button>
+    <button class="nav-tab btn-logout" onclick="logoutUser()">🚪 Sair</button>
+  </nav>
+
   <main class="container">
 
-    <!-- ==================== 1. TELA INICIAL DE ACESSO ==================== -->
+    <!-- ==================== 1. ACESSO POR PERFIL ==================== -->
     <section id="tab-acesso" class="tab-section active">
       <div class="card">
-        <div style="text-align:center; margin-bottom:18px;">
-          <h2 style="font-size:1.45rem; margin-bottom:4px;">Selecione seu Perfil de Acesso</h2>
-          <p class="muted-text">Plataforma gamificada para o Ensino Médio (1º, 2º e 3º Ano)</p>
-        </div>
+        <h2 style="text-align:center;">Selecione seu Perfil de Acesso</h2>
+        <p class="muted-text" style="text-align:center;">Plataforma gamificada para o Ensino Médio (1º, 2º e 3º Ano)</p>
 
-        <div class="roles-grid">
+        <div class="role-grid">
           <div class="role-card active-role" id="role-card-Aluno" onclick="selectRole('Aluno')">
             <div class="role-icon">🎓</div>
             <h3>Aluno</h3>
             <p>Jogos, fases N1–N4, XP e ranking</p>
           </div>
           <div class="role-card" id="role-card-Professor" onclick="selectRole('Professor')">
-            <div class="role-icon">📖</div>
+            <div class="role-icon">📘</div>
             <h3>Professor</h3>
             <p>Questões, turmas, MAPI e SIAA</p>
           </div>
@@ -62,16 +55,18 @@
           </div>
         </div>
 
-        <div class="auth-switch">
+        <div class="auth-switcher">
           <button class="btn btn-sm" onclick="toggleAuthMode('login')">Entrar na Conta</button>
-          <button class="btn btn-green btn-sm" onclick="toggleAuthMode('register')">Novo Cadastro</button>
+          <button id="btn-public-register" class="btn btn-green btn-sm" onclick="toggleAuthMode('register')">Novo Cadastro</button>
           <button class="btn btn-outline btn-sm" onclick="toggleAuthMode('recover')">Recuperar Senha</button>
         </div>
 
-        <!-- Formulário de Login -->
-        <div id="form-login" class="auth-box">
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;">
+
+        <!-- FORMULÁRIO DE LOGIN -->
+        <div id="form-login">
           <h3>🔑 Acesso como <span id="selected-role-label">Aluno</span></h3>
-          <div class="form-grid-2">
+          <div class="form-grid">
             <div>
               <label>Nome Completo ou E-mail:</label>
               <input type="text" id="login-identifier" placeholder="Ex: Ana Souza ou Prof. Onofre" />
@@ -81,30 +76,30 @@
               <input type="password" id="login-password" value="123456" />
             </div>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn btn-green" onclick="handleLogin()">Entrar na Plataforma ➔</button>
             <button class="btn" onclick="quickDemoAccess()">Acesso Rápido Demonstrativo</button>
           </div>
         </div>
 
-        <!-- Formulário de Cadastro Completo -->
-        <div id="form-register" class="auth-box hidden">
-          <h3>📝 Cadastro de Novo Usuário (<span id="reg-role-label">Aluno</span>)</h3>
-          <div class="form-grid-2">
+        <!-- FORMULÁRIO DE NOVO CADASTRO (EXCLUSIVO ALUNO) -->
+        <div id="form-register" class="hidden">
+          <h3>📝 Novo Cadastro de Estudante</h3>
+          <div class="form-grid">
             <div>
-              <label>Nome:</label>
-              <input type="text" id="reg-first-name" placeholder="Ex: João" />
+              <label>Nome (Primeiro Nome):</label>
+              <input type="text" id="reg-first-name" placeholder="Ex: Maria" />
             </div>
             <div>
               <label>Sobrenome:</label>
-              <input type="text" id="reg-last-name" placeholder="Ex: Pereira" />
+              <input type="text" id="reg-last-name" placeholder="Ex: Oliveira" />
             </div>
             <div>
               <label>Escola:</label>
               <input type="text" id="reg-school" value="CETI Afonso Mafrense" />
             </div>
-            <div id="reg-class-wrapper">
-              <label>Turma (Ensino Médio):</label>
+            <div>
+              <label>Série / Turma:</label>
               <select id="reg-class">
                 <option value="1º Ano">1º Ano</option>
                 <option value="2º Ano">2º Ano</option>
@@ -116,175 +111,273 @@
               <input type="text" id="reg-city" value="Altos - PI" />
             </div>
             <div>
-              <label>E-mail:</label>
-              <input type="email" id="reg-email" placeholder="estudante@escola.pi.gov.br" />
+              <label>E-mail (para recuperação de senha):</label>
+              <input type="email" id="reg-email" placeholder="aluno@escola.pi.gov.br" />
             </div>
             <div>
-              <label>Senha:</label>
-              <input type="password" id="reg-password" placeholder="Crie uma senha" />
+              <label>Criar Senha:</label>
+              <input type="password" id="reg-password" placeholder="Mínimo 4 caracteres" />
             </div>
           </div>
-          <button class="btn btn-green" onclick="handleRegister()">Concluir Cadastro e Entrar ➔</button>
+          <button class="btn btn-green" style="margin-top:14px;" onclick="handleRegister()">Salvar Cadastro e Entrar ✅</button>
         </div>
 
-        <!-- Formulário de Recuperação de Senha -->
-        <div id="form-recover" class="auth-box hidden">
+        <!-- FORMULÁRIO DE RECUPERAÇÃO DE SENHA -->
+        <div id="form-recover" class="hidden">
           <h3>🔄 Recuperação de Senha</h3>
-          <p class="muted-text">Informe seu e-mail ou nome completo cadastrado para redefinir sua senha:</p>
-          <div class="form-grid-2">
-            <input type="text" id="rec-identifier" placeholder="Digite seu e-mail ou nome completo..." />
-            <input type="password" id="rec-new-pass" placeholder="Digite a nova senha..." />
+          <p class="muted-text">Informe seu e-mail cadastrado ou nome completo para redefinir sua senha de acesso.</p>
+          <div class="form-grid">
+            <div>
+              <label>E-mail ou Nome Completo:</label>
+              <input type="text" id="rec-identifier" placeholder="Digite seu e-mail ou nome" />
+            </div>
+            <div>
+              <label>Nova Senha:</label>
+              <input type="password" id="rec-new-pass" placeholder="Digite a nova senha" />
+            </div>
           </div>
-          <button class="btn" onclick="handleRecoverPassword()">Redefinir Senha</button>
+          <button class="btn" style="margin-top:14px;" onclick="handleRecoverPassword()">Redefinir Senha 🔐</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 2. ABA ALUNO (INÍCIO & FASES) ==================== -->
+    <!-- ==================== 2. INÍCIO (PAINEL DO ALUNO) ==================== -->
     <section id="tab-inicio" class="tab-section">
       <div class="card">
-        <h2>Olá, <span id="welcome-student-name">Estudante</span>! Bem-vindo à sua jornada matemática</h2>
-        <p class="muted-text">Escolha um nível progressivo ou realize a Avaliação Diagnóstica com 10 questões sorteadas:</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Olá, <span id="welcome-student-name">Estudante</span>! 👋</h2>
+            <p class="muted-text">Escolha um nível progressivo, filtre questões por assunto ou acesse o Torneio Oficial:</p>
+          </div>
+          <button class="btn btn-tournament" onclick="startTournamentMode()">🏆 Entrar no Torneio Oficial</button>
+        </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card yellow">
+          <div class="kpi">
+            <span>XP Treino</span>
             <strong id="kpi-xp">0</strong>
-            <span>XP Acumulado</span>
           </div>
-          <div class="kpi-card">
+          <div class="kpi" style="border-left-color:#d97706;">
+            <span>XP Torneio 🏆</span>
+            <strong id="kpi-txp">0</strong>
+          </div>
+          <div class="kpi">
+            <span>Nível Atual</span>
             <strong id="kpi-level">Nível 1</strong>
-            <span>Progressão</span>
           </div>
-          <div class="kpi-card green">
+          <div class="kpi">
+            <span>Aproveitamento</span>
             <strong id="kpi-acc">0%</strong>
-            <span>Acertos</span>
           </div>
         </div>
 
-        <h3 class="section-subtitle">Fases de Aprendizagem — Equações do 2º Grau</h3>
+        <!-- FILTRO AVANÇADO DE QUESTÕES -->
+        <div class="qfilter-box">
+          <div class="qfilter-header" onclick="toggleQFilterBody()">
+            <span>🔍 Filtro Avançado de Questões (por Assunto, Nível e Status)</span>
+            <small>Clique para abrir/recolher ▾</small>
+          </div>
+          <div id="qfilter-body" class="qfilter-body">
+            <div class="qfilter-radios">
+              <label><input type="radio" name="qf-status" value="ALL" checked onchange="updateQFilterCounter()"> Todas</label>
+              <label><input type="radio" name="qf-status" value="UNSOLVED" onchange="updateQFilterCounter()"> Não resolvidas</label>
+              <label><input type="radio" name="qf-status" value="SOLVED" onchange="updateQFilterCounter()"> Resolvidas</label>
+              <label><input type="radio" name="qf-status" value="CORRECT" onchange="updateQFilterCounter()"> Acertei</label>
+              <label><input type="radio" name="qf-status" value="WRONG" onchange="updateQFilterCounter()"> Errei</label>
+            </div>
+
+            <div class="qfilter-controls">
+              <input type="text" id="qf-keyword" placeholder="Palavra-chave (ex: Bhaskara, soma, área, delta)..." oninput="updateQFilterCounter()" />
+              <select id="qf-subject" onchange="updateQFilterCounter()">
+                <option value="">Assunto (Todos)</option>
+                <option value="Coeficientes e Forma Geral">Coeficientes e Forma Geral</option>
+                <option value="Discriminante (Δ) e Natureza das Raízes">Discriminante (Δ) e Natureza das Raízes</option>
+                <option value="Resolução de Equações do 2º Grau">Resolução de Equações do 2º Grau</option>
+                <option value="Soma e Produto das Raízes">Soma e Produto das Raízes</option>
+                <option value="Gráfico e Parábola">Gráfico e Parábola</option>
+                <option value="Problemas Contextualizados">Problemas Contextualizados</option>
+              </select>
+              <select id="qf-level" onchange="updateQFilterCounter()">
+                <option value="">Dificuldade / Nível (Todos)</option>
+                <option value="N1 – Explorar (Fácil)">N1 – Explorar (Fácil)</option>
+                <option value="N2 – Resolver (Médio)">N2 – Resolver (Médio)</option>
+                <option value="N3 – Analisar (Difícil)">N3 – Analisar (Difícil)</option>
+                <option value="N4 – Aplicar (Contextualizado)">N4 – Aplicar (Contextualizado)</option>
+              </select>
+              <select id="qf-limit">
+                <option value="5">5 questões</option>
+                <option value="10" selected>10 questões</option>
+                <option value="20">20 questões</option>
+                <option value="50">50 questões</option>
+              </select>
+            </div>
+
+            <div class="qfilter-footer">
+              <span id="qf-counter-text">Foram encontradas 0 questões</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="resetQFilters()">Limpar filtros</button>
+                <button class="btn btn-green btn-sm" onclick="startFilteredSimulado()">Filtrar e Resolver ➔</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:20px;">Trilhas Progressivas (Sorteio de 10 Questões por Rodada)</h3>
         <div class="missions-grid">
-          <div class="mission-card port" onclick="startMission('N1 – Explorar (Fácil)')">
-            <span class="mission-tag">NÍVEL N1 • FÁCIL</span>
-            <h3>🔍 Explorar (Conceito e Coeficientes)</h3>
-            <p>Identifique equações do 2º grau e reconheça os coeficientes a, b e c.</p>
-            <button class="btn btn-green" type="button">Jogar N1 ➔</button>
+          <div class="mission-card">
+            <span class="badge-level badge-n1">Nível 1 • +2 XP / acerto</span>
+            <h3>🌱 N1 – Explorar (Fácil)</h3>
+            <p>Identificação de coeficientes a, b, c, forma geral e equações incompletas.</p>
+            <button class="btn" onclick="startMission('N1 – Explorar (Fácil)')">Iniciar N1 (10 questões)</button>
           </div>
-
-          <div class="mission-card math" onclick="startMission('N2 – Resolver (Médio)')">
-            <span class="mission-tag">NÍVEL N2 • MÉDIO</span>
-            <h3>🧮 Resolver (Fatoração e Bhaskara)</h3>
-            <p>Calcule o discriminante Δ e encontre as raízes por fatoração e fórmula de Bhaskara.</p>
-            <button class="btn" type="button">Jogar N2 ➔</button>
+          <div class="mission-card">
+            <span class="badge-level badge-n2">Nível 2 • +5 XP / acerto</span>
+            <h3>⚙️ N2 – Resolver (Médio)</h3>
+            <p>Cálculo do discriminante Δ, fórmula de Bhaskara e raízes reais.</p>
+            <button class="btn" onclick="startMission('N2 – Resolver (Médio)')">Iniciar N2 (10 questões)</button>
           </div>
-
-          <div class="mission-card math" onclick="startMission('N3 – Analisar (Difícil)')">
-            <span class="mission-tag">NÍVEL N3 • DIFÍCIL</span>
-            <h3>🧠 Analisar (Estudo do Discriminante Δ)</h3>
-            <p>Interprete o valor de Δ = 0 e Δ < 0 para determinar as soluções reais.</p>
-            <button class="btn" type="button">Jogar N3 ➔</button>
+          <div class="mission-card">
+            <span class="badge-level badge-n3">Nível 3 • +10 XP / acerto</span>
+            <h3>🧠 N3 – Analisar (Difícil)</h3>
+            <p>Soma e produto das raízes, análise do Δ e equações com parâmetros.</p>
+            <button class="btn" onclick="startMission('N3 – Analisar (Difícil)')">Iniciar N3 (10 questões)</button>
           </div>
-
-          <div class="mission-card port" onclick="startMission('N4 – Aplicar (Contextualizado)')">
-            <span class="mission-tag">NÍVEL N4 • APLICAÇÃO</span>
-            <h3>📐 Aplicar (Situações-Problema)</h3>
-            <p>Modele e resolva problemas geométricos cotidianos envolvendo áreas.</p>
-            <button class="btn btn-green" type="button">Jogar N4 ➔</button>
+          <div class="mission-card">
+            <span class="badge-level badge-n4">Nível 4 • +15 XP / acerto</span>
+            <h3>🚀 N4 – Aplicar (Contextualizado)</h3>
+            <p>Problemas reais de áreas, trajetórias, física e lucro máximo.</p>
+            <button class="btn btn-green" onclick="startMission('N4 – Aplicar (Contextualizado)')">Iniciar N4 (10 questões)</button>
           </div>
         </div>
 
-        <div style="margin-top: 16px;">
-          <div class="mission-card math" onclick="startMission('Avaliação Diagnóstica Geral')">
-            <span class="mission-tag">AVALIAÇÃO DIAGNÓSTICA OFICIAL</span>
-            <h3>🏆 Avaliação Diagnóstica (10 Questões Sorteadas)</h3>
-            <p>Responda 10 questões sorteadas aleatoriamente entre as 70 do banco para gerar seu diagnóstico MAPI / SIAA.</p>
-            <button class="btn" type="button">Iniciar Avaliação Diagnóstica ➔</button>
-          </div>
+        <div style="margin-top:16px; text-align:center;">
+          <button class="btn btn-outline" onclick="startMission('Avaliação Diagnóstica Geral')">🎲 Avaliação Diagnóstica Mista (N1 a N4)</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. ABA JOGO ==================== -->
+    <!-- ==================== 3. JOGO / QUIZ INTERATIVO ==================== -->
     <section id="tab-jogo" class="tab-section">
-      <div class="card">
-        <div class="card-header-flex">
-          <h2 id="game-title">🎯 Desafio de Matemática</h2>
-          <div class="mission-shortcuts">
-            <button class="btn btn-green btn-sm" onclick="startMission('N1 – Explorar (Fácil)')">N1</button>
+      <div class="card no-select-quiz">
+        <div class="quiz-header">
+          <div>
+            <span id="quiz-mode-pill" class="mode-pill">📚 MODO TREINO</span>
+            <h2 id="game-title" style="margin:4px 0 0;">🎯 Desafio de Equações do 2º Grau</h2>
+          </div>
+          <div id="quiz-shortcuts-bar" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="startMission('N1 – Explorar (Fácil)')">N1</button>
             <button class="btn btn-sm" onclick="startMission('N2 – Resolver (Médio)')">N2</button>
             <button class="btn btn-sm" onclick="startMission('N3 – Analisar (Difícil)')">N3</button>
-            <button class="btn btn-green btn-sm" onclick="startMission('N4 – Aplicar (Contextualizado)')">N4</button>
-            <button class="btn btn-sm" onclick="startMission('Avaliação Diagnóstica Geral')">Geral (10)</button>
+            <button class="btn btn-sm" onclick="startMission('N4 – Aplicar (Contextualizado)')">N4</button>
           </div>
         </div>
 
+        <div id="quiz-watermark" class="quiz-watermark"></div>
+
         <div id="quiz-container">
-          <p class="muted-text">Selecione um nível na aba <b>Fases</b> ou clique nos botões acima para começar.</p>
+          <p class="muted-text">Selecione um nível na aba <b>Início</b> para iniciar uma rodada.</p>
         </div>
 
-        <div id="feedback-box" class="feedback-box"></div>
-        <button id="btn-next" class="btn hidden" onclick="nextQuestion()">Avançar Agora ➔</button>
+        <div id="feedback-box" class="feedback"></div>
+        <button id="btn-next" class="btn hidden" onclick="nextQuestion()">Próxima Questão ➔</button>
       </div>
     </section>
 
-    <!-- ==================== 4. ABA RANKING ==================== -->
+    <!-- ==================== 4. RANKING ==================== -->
     <section id="tab-ranking" class="tab-section">
       <div class="card">
-        <div class="card-header-flex">
-          <h2>🏆 Ranking dos Alunos — Ensino Médio</h2>
-          <select id="ranking-filter-class" style="width:auto; margin:0;" onchange="renderRanking()">
-            <option value="Todas">Todas as Turmas (EM)</option>
-            <option value="1º Ano">1º Ano</option>
-            <option value="2º Ano">2º Ano</option>
-            <option value="3º Ano">3º Ano</option>
-          </select>
-        </div>
-        <p class="muted-text">Classificação online por pontuação (XP), acertos e aproveitamento.</p>
-        <div id="ranking-container"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. ABA PROFESSOR (MAPI / SIAA + CADASTRO + GESTÃO) ==================== -->
-    <section id="tab-professor" class="tab-section">
-      <div class="card" id="printable-mapi-report">
-        <div class="card-header-flex">
-          <h2>📊 Painel do Professor — Monitoramento MAPI / SIAA</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-            <select id="mapi-filter-class" style="width:auto; margin:0;" onchange="renderMapi()">
-              <option value="Todas">Todas as Turmas (EM)</option>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>🏆 Ranking de Desempenho</h2>
+            <p class="muted-text">Classificação em tempo real separada por Torneio Oficial e Treino.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="ranking-mode-select" style="width:auto;" onchange="renderRanking()">
+              <option value="torneio">🏆 Ranking do Torneio</option>
+              <option value="treino">📚 Ranking Geral (Treino)</option>
+            </select>
+            <select id="ranking-filter-class" style="width:auto;" onchange="renderRanking()">
+              <option value="Todas">Todas as Turmas</option>
               <option value="1º Ano">1º Ano</option>
               <option value="2º Ano">2º Ano</option>
               <option value="3º Ano">3º Ano</option>
             </select>
-            <button class="btn btn-green" onclick="exportCSV()">📥 Exportar CSV</button>
-            <button class="btn" onclick="exportPDF()">🖨️ Exportar PDF</button>
+            <button class="btn btn-sm" onclick="renderRanking()">🔄 Atualizar</button>
           </div>
         </div>
-        <p class="muted-text">
-          Classificação pedagógica: <b>Crítico (<50%)</b> • <b>Atenção (50% a 69%)</b> • <b>Consolidado (≥70%)</b>
-        </p>
+        <div id="ranking-container" style="margin-top:16px;"></div>
+      </div>
+    </section>
 
-        <div class="charts-grid">
-          <div class="chart-card">
-            <h4>📈 Distribuição MAPI da Turma</h4>
+    <!-- ==================== 5. PROFESSOR (MAPI, SIAA, GESTÃO DE QUESTÕES E ALUNOS) ==================== -->
+    <section id="tab-professor" class="tab-section">
+      <!-- CONTROLE DO TORNEIO OFICIAL (TRAVA + QUANTIDADE MANUAL + ZERAR RANKING) -->
+      <div class="card" style="background:#f8fafc; border:1px solid #cbd5e1;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <strong style="font-size:1.05rem;">🏆 Controle do Torneio Oficial:</strong>
+            <span id="tournament-status-badge" style="font-weight:700; color:#dc2626; margin-left:6px;">🔒 Fechado</span>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label for="tournament-stage-qty" style="margin:0; font-size:0.85rem;">Questões por nível:</label>
+            <input type="number" id="tournament-stage-qty" min="1" max="50" value="10"
+                   style="width:85px; margin:0; padding:6px 10px; font-weight:700; text-align:center;"
+                   onchange="updateTournamentQty()" />
+            <small id="tournament-total-hint" style="color:var(--muted); font-weight:600;">(40 no total)</small>
+
+            <button id="btn-toggle-tournament" class="btn btn-green" onclick="toggleTournamentLock()">
+              🔓 Liberar Torneio para Alunos
+            </button>
+            <button class="btn" style="background:#dc2626;" onclick="resetTournamentScores()">
+              🔄 Zerar Ranking do Torneio
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRÁFICOS DE DESEMPENHO SIAA / MAPI -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>📈 Painel Analítico SIAA & MAPI</h2>
+            <p class="muted-text">Distribuição de proficiência e média de acertos por nível cognitivo</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mapi-filter-class" style="width:auto;" onchange="renderMapi()">
+              <option value="Todas">Todas as Turmas</option>
+              <option value="1º Ano">1º Ano</option>
+              <option value="2º Ano">2º Ano</option>
+              <option value="3º Ano">3º Ano</option>
+            </select>
+            <button class="btn btn-sm" onclick="exportCSV()">📥 Exportar CSV</button>
+            <button class="btn btn-green btn-sm" onclick="exportPDF()">🖨️ Imprimir / PDF</button>
+            <button class="btn btn-sm" style="background:#dc2626;" onclick="clearTestMapiHistory()">🧹 Zerar Histórico de Testes</button>
+          </div>
+        </div>
+
+        <div class="charts-grid" id="siaa-charts-area">
+          <div class="chart-box">
+            <h4>Distribuição por Status MAPI</h4>
             <div id="chart-mapi-bars"></div>
           </div>
-          <div class="chart-card">
-            <h4>🎯 Aproveitamento Médio por Nível</h4>
+          <div class="chart-box">
+            <h4>Desempenho Médio por Nível (N1 a N4)</h4>
             <div id="chart-levels-bars"></div>
           </div>
         </div>
 
-        <div class="table-wrapper">
+        <div style="overflow-x:auto; margin-top:16px;">
           <table>
             <thead>
               <tr>
                 <th>Estudante</th>
                 <th>Turma</th>
-                <th>Nível / Avaliação</th>
+                <th>Nível / Trilha</th>
                 <th>Acertos</th>
-                <th>Aproveitamento</th>
+                <th>Percentual</th>
                 <th>Status MAPI</th>
-                <th>Intervenção Recomendada (SIAA)</th>
+                <th>Encaminhamento Pedagógico</th>
               </tr>
             </thead>
             <tbody id="mapi-tbody"></tbody>
@@ -292,39 +385,30 @@
         </div>
       </div>
 
-      <!-- CADASTRAR NOVA QUESTÃO -->
-      <div class="card no-print">
-        <h2>➕ Cadastrar Nova Questão de Matemática (Com Imagem e Fórmulas)</h2>
-        <p class="muted-text">Dica: Digite <b>^</b> para elevar qualquer número ou letra (ex: <b>10^0,5</b> vira <b>10⁰˒⁵</b>, <b>10^-2</b> vira <b>10⁻²</b>, <b>x^2</b> vira <b>x²</b>), ou clique nos botões abaixo:</p>
+      <!-- CADASTRAR NOVA QUESTÃO (COM TECLADO MATEMÁTICO + UPLOAD DE IMAGEM + ASSUNTO) -->
+      <div class="card">
+        <h3>➕ Cadastrar Nova Questão no Banco</h3>
+        <p class="muted-text">Digite normalmente (ex: <code>x^2 - 5x + 6 = 0</code>) que o sistema formata para <b>x²</b> automaticamente, ou use a barra de símbolos abaixo.</p>
 
-        <!-- Barra de Símbolos Matemáticos Completa -->
         <div class="math-toolbar">
-          <span>Inserir expoente / símbolo:</span>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁰')">⁰</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '¹')">¹</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '²')">²</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '³')">³</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁴')">⁴</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁵')">⁵</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁶')">⁶</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁷')">⁷</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁸')">⁸</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁹')">⁹</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '⁻')">⁻</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '˒')">˒</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '√')">√</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, 'Δ')">Δ</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '±')">±</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '×')">×</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '÷')">÷</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '≠')">≠</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '≤')">≤</button>
-          <button type="button" class="math-key" onmousedown="insertMathSymbol(event, '≥')">≥</button>
+          <span>Símbolos:</span>
+          <button type="button" onmousedown="insertMathSymbol(event, '²')">x²</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '³')">x³</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '√(')">√</button>
+          <button type="button" onmousedown="insertMathSymbol(event, 'Δ')">Δ</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '±')">±</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '≠')">≠</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '≤')">≤</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '≥')">≥</button>
+          <button type="button" onmousedown="insertMathSymbol(event, 'π')">π</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '∞')">∞</button>
+          <button type="button" onmousedown="insertMathSymbol(event, '∈')">∈</button>
+          <button type="button" onmousedown="insertMathSymbol(event, 'ℝ')">ℝ</button>
         </div>
 
-        <div class="form-grid-2">
+        <div class="form-grid">
           <div>
-            <label>Nível:</label>
+            <label>Nível / Dificuldade:</label>
             <select id="new-topic">
               <option value="N1 – Explorar (Fácil)">N1 – Explorar (Fácil)</option>
               <option value="N2 – Resolver (Médio)">N2 – Resolver (Médio)</option>
@@ -333,61 +417,75 @@
             </select>
           </div>
           <div>
-            <label>Código / Habilidade:</label>
-            <input type="text" id="new-code" placeholder="Ex: GO-071 — Equações Completas" />
+            <label>Assunto / Conteúdo:</label>
+            <select id="new-subject">
+              <option value="Coeficientes e Forma Geral">Coeficientes e Forma Geral</option>
+              <option value="Discriminante (Δ) e Natureza das Raízes">Discriminante (Δ) e Natureza das Raízes</option>
+              <option value="Resolução de Equações do 2º Grau" selected>Resolução de Equações do 2º Grau</option>
+              <option value="Soma e Produto das Raízes">Soma e Produto das Raízes</option>
+              <option value="Gráfico e Parábola">Gráfico e Parábola</option>
+              <option value="Problemas Contextualizados">Problemas Contextualizados</option>
+            </select>
+          </div>
+          <div>
+            <label>Código da Questão (opcional):</label>
+            <input type="text" id="new-code" placeholder="Ex: N2-11" />
           </div>
         </div>
 
-        <label>Enunciado:</label>
-        <textarea id="new-statement" class="math-input" rows="3" placeholder="Ex: [GO-071] Resolva a equação x^2 - 7x + 10 = 0:"></textarea>
+        <label style="margin-top:10px;">Enunciado da Questão:</label>
+        <textarea id="new-statement" class="math-input" rows="2" placeholder="Ex: Resolva a equação x^2 - 7x + 12 = 0 no conjunto dos números reais:"></textarea>
 
-        <!-- Upload de Imagem da Questão -->
         <div class="image-upload-box">
-          <label>🖼️ Imagem / Gráfico / Figura da Questão (Opcional):</label>
+          <label>🖼️ Imagem ou Gráfico da Questão (Opcional — PNG, JPG):</label>
           <input type="file" id="new-image-file" accept="image/*" onchange="previewQuestionImage(event)" />
-          <div id="new-image-preview" class="hidden" style="margin-top:8px;">
-            <img id="preview-img-tag" src="" alt="Prévia da questão" style="max-height:180px; border-radius:10px; border:1px solid #cbd5e1;" />
+          <div id="new-image-preview" class="hidden" style="margin-top:10px;">
+            <img id="preview-img-tag" src="" alt="Prévia da imagem" style="max-height:180px; border-radius:8px; border:1px solid #cbd5e1;" />
             <br>
-            <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="clearQuestionImage()">Remover Imagem</button>
+            <button type="button" class="btn btn-sm" style="background:#dc2626; margin-top:6px;" onclick="clearQuestionImage()">🗑️ Remover Imagem</button>
           </div>
         </div>
 
-        <div class="form-grid-2">
-          <input type="text" id="new-opt0" class="math-input" placeholder="Alternativa A" />
-          <input type="text" id="new-opt1" class="math-input" placeholder="Alternativa B" />
-          <input type="text" id="new-opt2" class="math-input" placeholder="Alternativa C" />
-          <input type="text" id="new-opt3" class="math-input" placeholder="Alternativa D" />
-          <input type="text" id="new-opt4" class="math-input" placeholder="Alternativa E (Opcional - deixe vazio se tiver só 4)" />
+        <div class="form-grid" style="margin-top:10px;">
+          <div><label>Alternativa A:</label><input type="text" id="new-opt0" class="math-input" placeholder="Ex: S = {3, 4}" /></div>
+          <div><label>Alternativa B:</label><input type="text" id="new-opt1" class="math-input" placeholder="Ex: S = {-3, -4}" /></div>
+          <div><label>Alternativa C:</label><input type="text" id="new-opt2" class="math-input" placeholder="Ex: S = {2, 6}" /></div>
+          <div><label>Alternativa D:</label><input type="text" id="new-opt3" class="math-input" placeholder="Ex: S = {1, 12}" /></div>
+          <div><label>Alternativa E (Opcional):</label><input type="text" id="new-opt4" class="math-input" placeholder="Deixe vazio se quiser apenas A, B, C e D" /></div>
+          <div>
+            <label>Alternativa Correta:</label>
+            <select id="new-correct">
+              <option value="0">Alternativa A</option>
+              <option value="1">Alternativa B</option>
+              <option value="2">Alternativa C</option>
+              <option value="3">Alternativa D</option>
+              <option value="4">Alternativa E</option>
+            </select>
+          </div>
         </div>
 
-        <label>Alternativa Correta:</label>
-        <select id="new-correct">
-          <option value="0">Alternativa A</option>
-          <option value="1">Alternativa B</option>
-          <option value="2">Alternativa C</option>
-          <option value="3">Alternativa D</option>
-          <option value="4">Alternativa E</option>
-        </select>
+        <label style="margin-top:10px;">Explicação / Resolução Comentada:</label>
+        <input type="text" id="new-explanation" class="math-input" placeholder="Ex: Δ = (-7)^2 - 4·1·12 = 49 - 48 = 1. Logo, x = (7 ± 1)/2 -> x' = 4 e x'' = 3." />
 
-        <label>Explicação Pedagógica (Resolução Comentada):</label>
-        <textarea id="new-explanation" class="math-input" rows="2" placeholder="Ex: Δ = (-7)^2 - 4·1·10 = 9..."></textarea>
-
-        <button class="btn btn-green" onclick="createQuestion()">Salvar Questão no Banco</button>
+        <button class="btn btn-green" style="margin-top:14px;" onclick="createQuestion()">💾 Salvar Questão no Banco</button>
       </div>
 
-      <!-- GERENCIAMENTO DO BANCO DE QUESTÕES -->
-      <div class="card no-print">
-        <div class="card-header-flex">
-          <h2>📚 Gerenciar Banco de Questões (<span id="prof-q-count">0</span> ativas)</h2>
-          <select id="prof-filter-q-topic" style="width:auto; margin:0;" onchange="renderProfessorQuestions()">
-            <option value="Todas">Todos os Níveis</option>
+      <!-- GERENCIAR QUESTÕES CADASTRADAS -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3>📚 Banco de Questões Cadastradas (<span id="prof-q-count">0</span>)</h3>
+            <p class="muted-text">Visualize ou exclua questões antigas ou duplicadas do sistema.</p>
+          </div>
+          <select id="prof-filter-q-topic" style="width:auto;" onchange="renderProfessorQuestions()">
+            <option value="Todas">Todos os Níveis (N1 a N4)</option>
             <option value="N1 – Explorar (Fácil)">N1 – Explorar (Fácil)</option>
             <option value="N2 – Resolver (Médio)">N2 – Resolver (Médio)</option>
             <option value="N3 – Analisar (Difícil)">N3 – Analisar (Difícil)</option>
             <option value="N4 – Aplicar (Contextualizado)">N4 – Aplicar (Contextualizado)</option>
           </select>
         </div>
-        <div class="table-wrapper" style="max-height: 360px; overflow-y: auto;">
+        <div style="overflow-x:auto; max-height:360px; margin-top:12px;">
           <table>
             <thead>
               <tr>
@@ -402,23 +500,18 @@
         </div>
       </div>
 
-      <!-- GERENCIAMENTO DE ALUNOS E LIMPEZA DE TESTES -->
-      <div class="card no-print">
-        <div class="card-header-flex">
-          <h2>🎓 Gerenciar Alunos & Dados de Teste</h2>
-          <button class="btn btn-outline btn-sm" style="border-color:#dc2626; color:#dc2626;" onclick="clearTestMapiHistory()">
-            🧹 Zerar Histórico MAPI (Pós-Testes)
-          </button>
-        </div>
-        <p class="muted-text">Redefina senhas de alunos em sala, zere pontuação para nova etapa ou remova cadastros duplicados.</p>
-        <div class="table-wrapper" style="max-height: 340px; overflow-y: auto;">
+      <!-- GERENCIAR ALUNOS CADASTRADOS -->
+      <div class="card">
+        <h3>👥 Gerenciar Estudantes Cadastrados</h3>
+        <p class="muted-text">Redefina senhas esquecidas para <b>123456</b>, zere XP de teste ou remova cadastros duplicados.</p>
+        <div style="overflow-x:auto; margin-top:12px;">
           <table>
             <thead>
               <tr>
-                <th>Aluno</th>
+                <th>Nome do Estudante</th>
                 <th>Turma</th>
-                <th>XP</th>
-                <th>Ações</th>
+                <th>XP Atual</th>
+                <th>Ações do Professor</th>
               </tr>
             </thead>
             <tbody id="prof-students-tbody"></tbody>
@@ -427,55 +520,87 @@
       </div>
     </section>
 
-    <!-- ==================== 6. ABA GESTOR (VISÃO CONSOLIDADA) ==================== -->
+    <!-- ==================== 6. PAINEL DO GESTOR ==================== -->
     <section id="tab-gestor" class="tab-section">
       <div class="card">
-        <div class="card-header-flex">
-          <h2>🏫 Painel do Gestor — Visão Consolidada do Ensino Médio</h2>
-          <button class="btn" onclick="exportPDF()">🖨️ Imprimir / Salvar Relatório Geral PDF</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>🏫 Painel Executivo do Gestor Escolar</h2>
+            <p class="muted-text">Visão consolidada por turma, gerenciamento de equipe e controle do Torneio</p>
+          </div>
+          <button class="btn" style="background:#dc2626;" onclick="resetTournamentScores()">🔄 Zerar Ranking do Torneio</button>
         </div>
-        <p class="muted-text">Acompanhamento macro de estudantes ativos, banco de itens e desempenho consolidado por turma (1º, 2º e 3º Ano).</p>
 
         <div class="kpi-grid">
-          <div class="kpi-card">
+          <div class="kpi">
+            <span>Total de Estudantes</span>
             <strong id="gestor-total-students">0</strong>
-            <span>Estudantes Cadastrados</span>
           </div>
-          <div class="kpi-card green">
+          <div class="kpi">
+            <span>Média Geral de Acertos</span>
             <strong id="gestor-avg-acc">0%</strong>
-            <span>Média Geral MAPI</span>
           </div>
-          <div class="kpi-card yellow">
+          <div class="kpi">
+            <span>Questões Ativas</span>
             <strong id="gestor-total-questions">0</strong>
-            <span>Questões Ativas no Banco</span>
           </div>
         </div>
 
-        <h3 class="section-subtitle">Desempenho Consolidado por Turma (Ensino Médio)</h3>
-        <div class="table-wrapper">
+        <h3>Desempenho Consolidado por Turma (MAPI / SIAA)</h3>
+        <div style="overflow-x:auto; margin-bottom:20px;">
           <table>
             <thead>
               <tr>
                 <th>Turma</th>
                 <th>Avaliações Realizadas</th>
                 <th>Média de Aproveitamento</th>
-                <th>Situação Predominante</th>
+                <th>Situação Pedagógica</th>
               </tr>
             </thead>
             <tbody id="gestor-classes-tbody"></tbody>
           </table>
         </div>
 
-        <h3 class="section-subtitle">Gestão de Usuários Cadastrados</h3>
-        <div class="table-wrapper">
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
+
+        <h3>➕ Cadastrar Novo Professor ou Gestor</h3>
+        <p class="muted-text">Somente o Gestor pode criar contas de acesso docente ou administrativo.</p>
+        <div class="form-grid">
+          <div>
+            <label>Nome Completo:</label>
+            <input type="text" id="staff-full-name" placeholder="Ex: Prof. Carlos Silva" />
+          </div>
+          <div>
+            <label>Perfil de Acesso:</label>
+            <select id="staff-role">
+              <option value="Professor">Professor</option>
+              <option value="Gestor">Gestor</option>
+            </select>
+          </div>
+          <div>
+            <label>E-mail Institucional:</label>
+            <input type="email" id="staff-email" placeholder="professor@seduc.pi.gov.br" />
+          </div>
+          <div>
+            <label>Senha Inicial:</label>
+            <input type="text" id="staff-password" value="123456" />
+          </div>
+        </div>
+        <button class="btn btn-green" style="margin-top:12px;" onclick="createStaffAccount()">✅ Cadastrar Conta Administrativa</button>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
+
+        <h3>👥 Todos os Usuários do Sistema</h3>
+        <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>Nome</th>
-                <th>Papel</th>
+                <th>Perfil</th>
                 <th>Turma</th>
-                <th>Escola</th>
-                <th>XP</th>
+                <th>XP Treino</th>
+                <th>XP Torneio</th>
+                <th>Ação</th>
               </tr>
             </thead>
             <tbody id="gestor-users-tbody"></tbody>
@@ -484,19 +609,16 @@
       </div>
     </section>
 
-    <!-- ==================== 7. ABA PERFIL ==================== -->
+    <!-- ==================== 7. MEU PERFIL ==================== -->
     <section id="tab-perfil" class="tab-section">
       <div class="card">
-        <h2>👤 Perfil do Usuário & Histórico Pedagógico</h2>
-        <div id="profile-details">
-          <p class="muted-text">Nenhum usuário conectado.</p>
-        </div>
+        <h2>👤 Meu Perfil & Conquistas</h2>
+        <div id="profile-details"></div>
       </div>
     </section>
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=18"></script>
 </body>
 </html>
